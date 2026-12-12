@@ -1,0 +1,15 @@
+# Catatan Keputusan Desain TeduhOps (R-31 & Purpose-Gate)
+
+Dokumen ini mencatat alasan satu baris untuk setiap keputusan visual dan interaksi utama pada **TeduhOps**, sesuai `docs/design.md` dan aturan **Antislop (R-31)**.
+
+1. **Palet Warna (Oat `#F7F4EF`, Espresso `#1F1A17`, Terracotta `#7C3F1C`, serta Mode Gelap `#171311` / `#E38B5B`):** Menghadirkan identitas hangat meja bar Kopi Teduh sekaligus menjaga rasio kontras teks >= 6:1 dan batas komponen >= 3.6:1 di bawah lampu bar pagi maupun shift malam.
+2. **Satu Aksen Sengaja (Terracotta `#7C3F1C` / `#E38B5B`):** Dipakai hanya pada tombol aksi utama, penanda tab/halaman aktif, dan stempel loyalitas terisi agar mata barista langsung menemukan satu titik fokus di tiap layar.
+3. **Kode Warna SLA (`#1E6B45` Hijau, `#9A5B0A` Kuning, `#A62C2B` Merah + label teks eksplisit):** Membedakan pesanan 0-3 menit, >3-5 menit, dan >5 menit tanpa mengandalkan warna semata sehingga tetap terbaca oleh pengguna buta warna.
+4. **Tipografi (`Plus Jakarta Sans` + `IBM Plex Mono` `tabular-nums`):** `Plus Jakarta Sans` menjaga keterbacaan instruksi SOP pada layar tablet/ponsel, sedangkan `IBM Plex Mono` berfitur `tabular-nums` mencegah angka timer detik, gramasi, stok, dan Rupiah bergeser saat berubah.
+5. **Gaya Visual Tactile Bar & Paper-Ticket (`ticket-elevated`, garis perforasi putus-putus):** Mengadaptasi bentuk fisik struk pesanan bar kopi dan kartu stempel meja ke antarmuka digital sehingga desain terasa spesifik milik kedai kopi, bukan klon SaaS generik.
+6. **Bayangan Offset Tegas (`box-shadow: 3px 3px 0` hanya pada tiket aktif & CTA utama — R-12):** Mengangkat elemen yang menuntut tindakan segera dari permukaan latar datar tanpa membuat seluruh halaman mengambang.
+7. **Variasi Radius Sudut (`10px` kartu tiket, `8px` tombol, `6px` kolom input, lingkaran penuh hanya pada cap stempel — R-11):** Membedakan fungsi kartu kontainer, kontrol tekan, dan kolom ketik secara instan tanpa bentuk pil seragam.
+8. **Tata Letak Berbasis Keputusan Peran (Dial `ENERGY 2 / RHYTHM 3 / MOTION 1` — R-05 & C-3):** Setiap rute memiliki komposisi berbeda sesuai tugasnya: grid antrean FIFO landscape di `/bar`, 4 tab navigasi bawah mobile di `/shift`, komparasi 3 cabang + persetujuan PO + grafik pertanyaan tren di `/owner`, dan kartu stempel satu layar di `/q/[token]`.
+9. **Ikon SVG Kustom Minimal (R-04):** Hanya digunakan pada pengalih tema shift pagi/malam, buka/tutup menu seluler, dan indikator status fungsional dengan `aria-hidden="true"` serta label teks pendamping, tanpa ikon dekoratif AI.
+10. **Gerak Fungsional (`MOTION 1` — R-19 & R-39):** Hanya umpan balik tekan (`120ms`) dan panel geser resep tanpa animasi loop/pulse tanpa henti, serta dinonaktifkan otomatis pada `prefers-reduced-motion: reduce`.
+11. **Logo & Data Simulasi Jujur (R-23, R-17, R-38):** Menggunakan monogram teks `TO / TeduhOps` tanpa mengarang logo ilustrasi, menampilkan angka baseline/target asli dari `docs/prd.md`, dan menandai seluruh baris contoh operasional dengan label eksplisit `[DATA SIMULASI MVP]` disertai tombol pengosongan data untuk menguji *empty state*.

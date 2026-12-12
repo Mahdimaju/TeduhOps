@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="TeduhOps">
+  <rect width="128" height="128" rx="22" fill="#F7F4EF" stroke="#1F1A17" stroke-width="6"/>
+  <rect x="26" y="30" width="76" height="68" rx="10" fill="#7C3F1C"/>
+  <text x="64" y="76" text-anchor="middle" font-family="monospace" font-weight="700" font-size="38" fill="#FFFFFF">TO</text>
+</svg>
