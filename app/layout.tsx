@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
+import { Suspense } from "react";
 import { PwaAndThemeHeader } from "./components/pwa-shell";
 import "./globals.css";
 
@@ -60,7 +61,20 @@ export default function RootLayout({
         >
           Lewati ke konten utama
         </a>
-        <PwaAndThemeHeader />
+        <Suspense
+          fallback={
+            <header className="border-b-[1.5px] border-[var(--border)] bg-[var(--bg)] px-4 py-3 sm:px-6">
+              <div className="mx-auto flex max-w-7xl items-center justify-between">
+                <span className="text-base font-extrabold">TeduhOps</span>
+                <span className="font-num text-xs text-[var(--ink-muted)]">
+                  Kopi Teduh
+                </span>
+              </div>
+            </header>
+          }
+        >
+          <PwaAndThemeHeader />
+        </Suspense>
         <main id="main-content" className="flex-1">
           {children}
         </main>

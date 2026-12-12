@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TeduhOps: Sistem Operasional & Retensi Terpadu Kopi Teduh
 
-## Getting Started
+Aplikasi Web Progresif (PWA) berbasis **Next.js 16 (App Router) + TypeScript + Tailwind CSS v4** untuk menstandardisasi operasional harian di tiga cabang Kopi Teduh sesuai `docs/prd.md` dan `docs/design.md`.
 
-First, run the development server:
+## Rute Antarmuka Multi-Peran
+
+- `/` : **Portal Operasional & Simulator Struk QR** (pemilihan cabang/peran, pengalih mode data simulasi vs data kosong, tabel target 60 hari PRD, dan pencetak QR transaksi sekali pakai).
+- `/bar` : **Layar Tablet Barista** (antrean pesanan FIFO real-time dengan timer SLA 0-3 / >3-5 / >5 menit, tombol sentuh 56px, kartu resep SOP offline-friendly, log kalibrasi awal shift, serta kuis kesiapan barista baru).
+- `/shift` : **Ruang Kerja Mobile Kepala Shift** (4 tab navigasi bawah: Ringkasan & validasi penukaran stempel, Stock Opname Par-Level + draf PO otomatis dengan plafon delegasi Rp1.000.000, log Waste 3 ketukan, serta eskalasi komplain rating <= 3 bintang).
+- `/owner` : **Dasbor Komando 3 Cabang Pemilik** (komparasi KPI 3 cabang berdampingan, persetujuan PO 1-klik di atas plafon cabang, grafik tren mingguan menuju target 60 hari, serta editor master resep SOP & aturan stempel).
+- `/q/[token]` : **Kartu Stempel Digital Pelanggan (Tanpa Login)** (validasi atomik QR sekali pakai masa aktif 15 menit, simpan nomor WhatsApp di perangkat, bonus pendaftaran pertama, dan survei kepuasan 10 detik).
+
+## Menjalankan Secara Lokal
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm.cmd run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Pengujian aturan bisnis inti & build produksi:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm.cmd test
+npm.cmd run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Skema PostgreSQL + Row Level Security (RLS) untuk deployment Supabase tersedia di `supabase/schema.sql`, dan alasan keputusan desain tercatat di `docs/design-decisions.md`.

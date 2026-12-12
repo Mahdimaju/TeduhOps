@@ -22,9 +22,11 @@ import type {
 
 // shortcut: single-node JSON store + SSE event bus for zero-config MVP run; switch data calls to Supabase Postgres + Realtime (supabase/schema.sql) before multi-instance deploy.
 
-const DATA_DIR =
-  process.env.TEDUHOPS_DATA_DIR || path.join(process.cwd(), ".data");
-const DB_FILE = path.join(DATA_DIR, "teduhops-db.json");
+function getDbPaths() {
+  const subdir = process.env.TEDUHOPS_DB_SUBDIR || "live";
+  const dir = path.join(process.cwd(), ".data", subdir);
+  return { dir, file: path.join(dir, "teduhops-db.json") };
+}
 
 const globalBus = globalThis as unknown as {
   __teduhBus?: EventEmitter;
@@ -696,32 +698,49 @@ export function buildSeedStore(
 }
 
 function ensureDbFile(): TeduhStoreData {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  const { dir, file } = getDbPaths();
+  if (!fs.existsSync(/* turbopackIgnore: true */ dir)) {
+    fs.mkdirSync(/* turbopackIgnore: true */ dir, { recursive: true });
   }
-  if (!fs.existsSync(DB_FILE)) {
+  if (!fs.existsSync(/* turbopackIgnore: true */ file)) {
     const initial = buildSeedStore("simulation");
-    fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), "utf8");
+    fs.writeFileSync(
+      /* turbopackIgnore: true */ file,
+      JSON.stringify(initial, null, 2),
+      "utf8"
+    );
     return initial;
   }
   try {
-    const raw = fs.readFileSync(DB_FILE, "utf8");
+    const raw = fs.readFileSync(/* turbopackIgnore: true */ file, "utf8");
     return JSON.parse(raw) as TeduhStoreData;
   } catch {
     const fallback = buildSeedStore("simulation");
-    fs.writeFileSync(DB_FILE, JSON.stringify(fallback, null, 2), "utf8");
+    fs.writeFileSync(
+      /* turbopackIgnore: true */ file,
+      JSON.stringify(fallback, null, 2),
+      "utf8"
+    );
     return fallback;
   }
 }
 
 function saveStore(data: TeduhStoreData, eventType: string): TeduhStoreData {
+  const { dir, file } = getDbPaths();
   data.revision = (data.revision || 0) + 1;
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(/* turbopackIgnore: true */ dir)) {
+    fs.mkdirSync(/* turbopackIgnore: true */ dir, { recursive: true });
   }
-  const tmpFile = `${DB_FILE}.tmp`;
-  fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), "utf8");
-  fs.renameSync(tmpFile, DB_FILE);
+  const tmpFile = `${file}.tmp`;
+  fs.writeFileSync(
+    /* turbopackIgnore: true */ tmpFile,
+    JSON.stringify(data, null, 2),
+    "utf8"
+  );
+  fs.renameSync(
+    /* turbopackIgnore: true */ tmpFile,
+    /* turbopackIgnore: true */ file
+  );
   storeEvents.emit("change", {
     type: eventType,
     revision: data.revision,
@@ -732,6 +751,31 @@ function saveStore(data: TeduhStoreData, eventType: string): TeduhStoreData {
 
 export function readStore(): TeduhStoreData {
   return ensureDbFile();
+}
+
+export function getLatestValidQr(store: TeduhStoreData): QrToken | null {
+  const now = Date.now();
+  return (
+    store.qrTokens.find(
+      (t) => !t.isUsed && new Date(t.expiresAt).getTime() > now
+    ) ?? null
+  );
+}
+
+export function getQrTokenStatus(
+  store: TeduhStoreData,
+  token: string
+): {
+  qr: QrToken | undefined;
+  tokenState: "valid" | "used" | "expired" | "not_found";
+} {
+  const qr = store.qrTokens.find((t) => t.token === token);
+  if (!qr) return { qr: undefined, tokenState: "not_found" };
+  if (qr.isUsed) return { qr, tokenState: "used" };
+  if (new Date(qr.expiresAt).getTime() < Date.now()) {
+    return { qr, tokenState: "expired" };
+  }
+  return { qr, tokenState: "valid" };
 }
 
 export function resetStoreMode(mode: "simulation" | "empty"): TeduhStoreData {

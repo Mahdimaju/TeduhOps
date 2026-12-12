@@ -1,7 +1,11 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { PortalClient } from "@/app/components/portal-client";
-import { computeOwnerSummary, readStore } from "@/lib/store";
+import {
+  computeOwnerSummary,
+  getLatestValidQr,
+  readStore,
+} from "@/lib/store";
 import type { StaffRole } from "@/lib/types";
 
 function PortalLoadingState() {
@@ -46,10 +50,7 @@ async function PortalDataLoader() {
   const activeStaffName =
     cookieStore.get("teduh_staff")?.value || "Raka (Simulasi)";
 
-  const latestUnusedQr =
-    store.qrTokens.find(
-      (t) => !t.isUsed && new Date(t.expiresAt).getTime() > Date.now()
-    ) ?? null;
+  const latestUnusedQr = getLatestValidQr(store);
 
   return (
     <PortalClient

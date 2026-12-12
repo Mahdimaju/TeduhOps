@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { QrClaimClient } from "./qr-claim-client";
-import { readStore } from "@/lib/store";
+import { getQrTokenStatus, readStore } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: "Klaim Stempel QR Kopi Teduh",
@@ -36,18 +36,9 @@ async function QrClaimLoader({
   await connection();
   const store = readStore();
 
-  const qr = store.qrTokens.find((t) => t.token === token);
+  const { qr, tokenState } = getQrTokenStatus(store, token);
   const branch =
     store.branches.find((b) => b.id === qr?.branchId) ?? store.branches[0];
-
-  let tokenState: "valid" | "used" | "expired" | "not_found" = "valid";
-  if (!qr) {
-    tokenState = "not_found";
-  } else if (qr.isUsed) {
-    tokenState = "used";
-  } else if (new Date(qr.expiresAt).getTime() < Date.now()) {
-    tokenState = "expired";
-  }
 
   return (
     <QrClaimClient

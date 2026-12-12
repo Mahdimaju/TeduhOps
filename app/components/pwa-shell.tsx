@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 const NAV_ITEMS = [
   { href: "/", label: "Portal", roleHint: "Semua" },
@@ -11,37 +11,54 @@ const NAV_ITEMS = [
   { href: "/owner", label: "Komando 3 Cabang", roleHint: "Pemilik" },
 ];
 
+function subscribeOnline(cb: () => void) {
+  window.addEventListener("online", cb);
+  window.addEventListener("offline", cb);
+  return () => {
+    window.removeEventListener("online", cb);
+    window.removeEventListener("offline", cb);
+  };
+}
+
+function subscribeTheme(cb: () => void) {
+  window.addEventListener("teduh-theme-change", cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener("teduh-theme-change", cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+
+function getThemeSnapshot(): "light" | "dark" {
+  const saved = window.localStorage.getItem("teduhops-theme");
+  if (saved === "dark" || saved === "light") return saved;
+  return document.documentElement.getAttribute("data-theme") === "dark"
+    ? "dark"
+    : "light";
+}
+
 export function PwaAndThemeHeader() {
   const pathname = usePathname();
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [online, setOnline] = useState(true);
+  const online = useSyncExternalStore(
+    subscribeOnline,
+    () => window.navigator.onLine,
+    () => true
+  );
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    () => "light"
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("teduhops-theme");
-    const initial =
-      saved === "dark" || saved === "light"
-        ? saved
-        : document.documentElement.getAttribute("data-theme") === "dark"
-          ? "dark"
-          : "light";
-    setTheme(initial);
-    document.documentElement.setAttribute("data-theme", initial);
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
 
-    setOnline(window.navigator.onLine);
-    const onOnline = () => setOnline(true);
-    const onOffline = () => setOnline(false);
-    window.addEventListener("online", onOnline);
-    window.addEventListener("offline", onOffline);
-
+  useEffect(() => {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
-
-    return () => {
-      window.removeEventListener("online", onOnline);
-      window.removeEventListener("offline", onOffline);
-    };
   }, []);
 
   useEffect(() => {
@@ -55,9 +72,9 @@ export function PwaAndThemeHeader() {
 
   function toggleTheme() {
     const next = theme === "light" ? "dark" : "light";
-    setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
     window.localStorage.setItem("teduhops-theme", next);
+    window.dispatchEvent(new Event("teduh-theme-change"));
   }
 
   const isCustomerQr = pathname?.startsWith("/q/");

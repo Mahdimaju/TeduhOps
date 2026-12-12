@@ -1,8 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { LoyaltyConfig } from "@/lib/types";
+
+function subscribeSavedWa(cb: () => void) {
+  window.addEventListener("storage", cb);
+  return () => window.removeEventListener("storage", cb);
+}
+
+function getSavedWaSnapshot() {
+  try {
+    return window.localStorage.getItem("teduhops-customer-wa") || "";
+  } catch {
+    return "";
+  }
+}
 
 interface QrClaimClientProps {
   token: string;
@@ -27,22 +40,19 @@ export function QrClaimClient({
   tokenState,
   loyaltyConfig,
 }: QrClaimClientProps) {
-  const [phone, setPhone] = useState("");
+  const savedWa = useSyncExternalStore(
+    subscribeSavedWa,
+    getSavedWaSnapshot,
+    () => ""
+  );
+  const [phoneOverride, setPhoneOverride] = useState<string | null>(null);
+  const phone = phoneOverride ?? savedWa;
   const [tasteRating, setTasteRating] = useState(5);
   const [speedRating, setSpeedRating] = useState(5);
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [claimed, setClaimed] = useState<ClaimResult | null>(null);
-
-  useEffect(() => {
-    try {
-      const savedPhone = window.localStorage.getItem("teduhops-customer-wa");
-      if (savedPhone) setPhone(savedPhone);
-    } catch {
-      // Ignore storage access restriction
-    }
-  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -241,7 +251,7 @@ export function QrClaimClient({
                 inputMode="numeric"
                 required
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => setPhoneOverride(e.target.value)}
                 placeholder="Contoh: 081234567890"
                 className="input-field font-num text-base font-bold"
               />

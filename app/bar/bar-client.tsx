@@ -127,10 +127,18 @@ export function BarClient({
   const [timerPaused, setTimerPaused] = useState(false);
 
   // Offline SOP Recipe cache fallback (FR-A1 & NFR Offline-Friendly)
-  const [recipes, setRecipes] = useState<Recipe[]>(serverRecipes);
-  const [recipeSource, setRecipeSource] = useState<"server" | "offline-cache">(
-    "server"
-  );
+  const [cachedRecipes] = useState<Recipe[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem("teduhops-offline-recipes");
+      return raw ? (JSON.parse(raw) as Recipe[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const recipes = serverRecipes.length > 0 ? serverRecipes : cachedRecipes;
+  const recipeSource: "server" | "offline-cache" =
+    serverRecipes.length > 0 ? "server" : "offline-cache";
 
   // Slide-over drawers
   const [activeDrawer, setActiveDrawer] = useState<
@@ -167,8 +175,6 @@ export function BarClient({
 
   useEffect(() => {
     if (serverRecipes.length > 0) {
-      setRecipes(serverRecipes);
-      setRecipeSource("server");
       try {
         window.localStorage.setItem(
           "teduhops-offline-recipes",
@@ -176,16 +182,6 @@ export function BarClient({
         );
       } catch {
         // Storage quota full
-      }
-    } else {
-      try {
-        const cached = window.localStorage.getItem("teduhops-offline-recipes");
-        if (cached) {
-          setRecipes(JSON.parse(cached) as Recipe[]);
-          setRecipeSource("offline-cache");
-        }
-      } catch {
-        // Ignore corrupted cache
       }
     }
   }, [serverRecipes]);

@@ -1,14 +1,26 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+function subscribeOnline(cb: () => void) {
+  window.addEventListener("online", cb);
+  window.addEventListener("offline", cb);
+  return () => {
+    window.removeEventListener("online", cb);
+    window.removeEventListener("offline", cb);
+  };
+}
 
 export function useRealtimeRefresh(initialRevision: number) {
   const router = useRouter();
   const revRef = useRef(initialRevision);
-  const [liveStatus, setLiveStatus] = useState<
-    "connected" | "reconnecting" | "offline"
-  >("connected");
+  const online = useSyncExternalStore(
+    subscribeOnline,
+    () => window.navigator.onLine,
+    () => true
+  );
+  const [sseHealthy, setSseHealthy] = useState(true);
   const [lastEventType, setLastEventType] = useState<string | null>(null);
 
   useEffect(() => {
@@ -16,14 +28,10 @@ export function useRealtimeRefresh(initialRevision: number) {
   }, [initialRevision]);
 
   useEffect(() => {
-    if (!window.navigator.onLine) {
-      setLiveStatus("offline");
-    }
-
     const es = new EventSource("/api/events");
 
     es.onopen = () => {
-      setLiveStatus("connected");
+      setSseHealthy(true);
     };
 
     es.onmessage = (ev) => {
@@ -46,13 +54,19 @@ export function useRealtimeRefresh(initialRevision: number) {
     };
 
     es.onerror = () => {
-      setLiveStatus(window.navigator.onLine ? "reconnecting" : "offline");
+      setSseHealthy(false);
     };
 
     return () => {
       es.close();
     };
   }, [router]);
+
+  const liveStatus: "connected" | "reconnecting" | "offline" = !online
+    ? "offline"
+    : sseHealthy
+      ? "connected"
+      : "reconnecting";
 
   return { liveStatus, lastEventType };
 }

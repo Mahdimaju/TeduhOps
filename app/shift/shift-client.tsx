@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import {
   createWasteLogAction,
   initializeEmptyInventoryAction,
@@ -72,30 +72,17 @@ export function ShiftClient({
     [inventoryItems, branchId]
   );
 
-  // Local editable stock counts for daily opname
+  // Local editable stock overrides for daily opname
   const [draftStock, setDraftStock] = useState<Record<string, number>>({});
-  useEffect(() => {
-    const map: Record<string, number> = {};
-    for (const item of branchInventory) {
-      map[item.id] = item.currentStock;
-    }
-    setDraftStock(map);
-  }, [branchInventory]);
 
   // Fast 3-tap waste state
-  const [wasteItemId, setWasteItemId] = useState<string>("");
+  const [selectedWasteItemId, setWasteItemId] = useState<string>("");
+  const wasteItemId = branchInventory.some((i) => i.id === selectedWasteItemId)
+    ? selectedWasteItemId
+    : (branchInventory[0]?.id ?? "");
   const [wasteReason, setWasteReason] = useState<WasteReason>("salah_racik");
   const [wasteQty, setWasteQty] = useState<string>("150");
   const [wasteNotes, setWasteNotes] = useState<string>("");
-
-  useEffect(() => {
-    if (
-      branchInventory.length > 0 &&
-      !branchInventory.some((i) => i.id === wasteItemId)
-    ) {
-      setWasteItemId(branchInventory[0].id);
-    }
-  }, [branchInventory, wasteItemId]);
 
   // Loyalty reward redemption validator (FR-D2)
   const [redeemQuery, setRedeemQuery] = useState("");
